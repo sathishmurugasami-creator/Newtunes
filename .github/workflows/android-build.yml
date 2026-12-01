@@ -61,7 +61,7 @@ jobs:
             printf '%s' "$FIREBASE_CONFIG_BASE64" | base64 -d > app/google-services.json
           fi
           bash ./gradlew :app:assembleUniversalGmsRelease :app:bundleUniversalGmsRelease
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: relay-music-android
           if-no-files-found: error
