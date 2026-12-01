@@ -26,11 +26,11 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
-    - name: Install Android build dependencies
-  run: |
-    export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/tools/bin:$PATH"
-    "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --channel=3 "platforms;android-37"
-    "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.2.13676358" "cmake;3.22.1"
+      - name: Install Android build dependencies
+        run: |
+          sdk_manager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          "$sdk_manager" --channel=3 "platforms;android-37"
+          "$sdk_manager" "ndk;28.2.13676358" "cmake;3.22.1"
       - name: Build and test debug APK
         if: ${{ !inputs.signed_release }}
         run: |
@@ -40,7 +40,7 @@ jobs:
               -storepass android -alias androiddebugkey -keypass android \
               -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -validity 10000
           fi
-          ./gradlew :core:testDebugUnitTest :lyrics:testDebugUnitTest :app:testUniversalGmsDebugUnitTest :app:assembleUniversalGmsDebug
+          bash ./gradlew :core:testDebugUnitTest :lyrics:testDebugUnitTest :app:testUniversalGmsDebugUnitTest :app:assembleUniversalGmsDebug
       - name: Build signed APK and app bundle
         if: ${{ inputs.signed_release }}
         env:
@@ -60,7 +60,7 @@ jobs:
           if [ -n "$FIREBASE_CONFIG_BASE64" ]; then
             printf '%s' "$FIREBASE_CONFIG_BASE64" | base64 -d > app/google-services.json
           fi
-          ./gradlew :app:assembleUniversalGmsRelease :app:bundleUniversalGmsRelease
+          bash ./gradlew :app:assembleUniversalGmsRelease :app:bundleUniversalGmsRelease
       - uses: actions/upload-artifact@v4
         with:
           name: relay-music-android
