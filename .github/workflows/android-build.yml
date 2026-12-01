@@ -40,7 +40,12 @@ jobs:
               -storepass android -alias androiddebugkey -keypass android \
               -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -validity 10000
           fi
-          bash ./gradlew :core:testDebugUnitTest :lyrics:testDebugUnitTest :app:testUniversalGmsDebugUnitTest :app:assembleUniversalGmsDebug
+          if bash ./gradlew :core:testDebugUnitTest :lyrics:testDebugUnitTest :app:testUniversalGmsDebugUnitTest :app:assembleUniversalGmsDebug --console=plain > "$RUNNER_TEMP/relay-gradle.log" 2>&1; then
+            tail -n 30 "$RUNNER_TEMP/relay-gradle.log"
+          else
+            tail -n 100 "$RUNNER_TEMP/relay-gradle.log"
+            exit 1
+          fi
       - name: Build signed APK and app bundle
         if: ${{ inputs.signed_release }}
         env:
